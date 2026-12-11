@@ -1,0 +1,13 @@
+{
+  "name": "student-management-system",
+  "version": "1.0.0",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "dev:client": "npm --prefix client run dev",
+    "build": "npm --prefix client run build"
+  },
+  "engines": { "node": ">=20.19" },
+  "dependencies": { "dotenv": "16.4.7", "express": "4.22.3", "mysql2": "3.26.6" }
+}

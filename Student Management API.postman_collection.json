@@ -1,0 +1,164 @@
+{
+  "info": {
+    "_postman_id": "02a14244-cce7-49ba-8d06-10945c4d3752",
+    "name": "Student Management API",
+    "description": "CRUD flow for the Student Management REST API. Run the requests in order; the register request saves the new student ID for later requests.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Health check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/health"
+      },
+      "event": [{
+        "listen": "test",
+        "script": {
+          "type": "text/javascript",
+          "exec": [
+            "pm.test('Database is connected', function () {",
+            "  pm.response.to.have.status(200);",
+            "  pm.expect(pm.response.json().database).to.eql('connected');",
+            "});"
+          ]
+        }
+      }]
+    },
+    {
+      "name": "Register student",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Postman Student\",\n  \"email\": \"postman-{{$guid}}@example.com\",\n  \"phone\": \"9876543210\",\n  \"age\": 19,\n  \"course\": \"BCA\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": "{{baseUrl}}/api/students"
+      },
+      "event": [{
+        "listen": "test",
+        "script": {
+          "type": "text/javascript",
+          "exec": [
+            "pm.test('Student is registered', function () {",
+            "  pm.response.to.have.status(201);",
+            "  pm.expect(pm.response.json().id).to.be.a('number');",
+            "  pm.collectionVariables.set('studentId', pm.response.json().id);",
+            "});"
+          ]
+        }
+      }]
+    },
+    {
+      "name": "List students",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/students"
+      },
+      "event": [{
+        "listen": "test",
+        "script": {
+          "type": "text/javascript",
+          "exec": [
+            "pm.test('Student list is returned', function () {",
+            "  pm.response.to.have.status(200);",
+            "  pm.expect(pm.response.json()).to.be.an('array');",
+            "});"
+          ]
+        }
+      }]
+    },
+    {
+      "name": "Search students",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/students?search=Postman%20Student"
+      },
+      "event": [{
+        "listen": "test",
+        "script": {
+          "type": "text/javascript",
+          "exec": [
+            "pm.test('Search finds the registered student', function () {",
+            "  pm.response.to.have.status(200);",
+            "  const students = pm.response.json();",
+            "  pm.expect(students.some((student) => student.id === Number(pm.collectionVariables.get('studentId')))).to.eql(true);",
+            "});"
+          ]
+        }
+      }]
+    },
+    {
+      "name": "Get registered student",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/students/{{studentId}}"
+      },
+      "event": [{
+        "listen": "test",
+        "script": {
+          "type": "text/javascript",
+          "exec": [
+            "pm.test('Student details are returned', function () {",
+            "  pm.response.to.have.status(200);",
+            "  pm.expect(pm.response.json().id).to.eql(Number(pm.collectionVariables.get('studentId')));",
+            "});"
+          ]
+        }
+      }]
+    },
+    {
+      "name": "Update registered student",
+      "request": {
+        "method": "PUT",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Updated Postman Student\",\n  \"email\": \"updated-postman-{{$guid}}@example.com\",\n  \"phone\": \"9876543210\",\n  \"age\": 20,\n  \"course\": \"BSc Computer Science\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": "{{baseUrl}}/api/students/{{studentId}}"
+      },
+      "event": [{
+        "listen": "test",
+        "script": {
+          "type": "text/javascript",
+          "exec": [
+            "pm.test('Student is updated', function () {",
+            "  pm.response.to.have.status(200);",
+            "});"
+          ]
+        }
+      }]
+    },
+    {
+      "name": "Delete registered student",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/api/students/{{studentId}}"
+      },
+      "event": [{
+        "listen": "test",
+        "script": {
+          "type": "text/javascript",
+          "exec": [
+            "pm.test('Student is deleted', function () {",
+            "  pm.response.to.have.status(200);",
+            "});"
+          ]
+        }
+      }]
+    }
+  ],
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "studentId", "value": "" }
+  ]
+}
